@@ -31,7 +31,7 @@ export async function sendEmail(
   env: Record<string, string | undefined> = process.env
 ): Promise<SendResult> {
   const to = env.CONTACT_TO_EMAIL || "contato@otimizaconsultoria.com.br";
-  const from = env.CONTACT_FROM_EMAIL || "Site Otimiza <no-reply@otimiza.eco.br>";
+  const from = env.CONTACT_FROM_EMAIL || "Site Otimiza <no-reply@otimizaconsultoria.org>";
 
   if (env.CONTACT_DRY_RUN === "1") {
     console.info("[CONTACT_DRY_RUN] e-mail não enviado:", {
