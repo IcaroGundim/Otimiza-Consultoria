@@ -1,70 +1,38 @@
-"use client";
+import { SplitLines } from "./split-lines";
 
-import Link from "next/link";
-import { FeaturedWork } from "./featured-work";
-import { GL } from "./gl";
-import { Button } from "./ui/button";
-import { useState } from "react";
-import { Leva } from "leva";
-
+/**
+ * Topo editorial em tinta. O fundo de ondas (components/gl, canvas fixo da
+ * página) aparece atrás da tela inteira, inclusive do texto: títulos limitam
+ * os pontos por baixo a 0,5 e o parágrafo a 0,30 (`data-halftone-hole`).
+ */
 export function Hero() {
-  const [hovering, setHovering] = useState(false);
   return (
-    <section id="inicio" className="flex flex-col min-h-svh justify-between relative z-10">
-      <GL hovering={hovering} />
-      <Leva hidden />
-
-      <div className="container pb-16 pt-32 md:pt-40 lg:pt-0 mt-auto -translate-y-8 lg:-translate-y-40 relative">
-        <div className="grid gap-12 lg:grid-cols-[1fr_minmax(0,520px)] lg:items-center lg:gap-16">
-          <div className="text-center lg:text-left">
-            <h1
-              data-reveal
-              className="text-5xl sm:text-6xl md:text-7xl font-display font-semibold text-balance"
-            >
-              Economia regional, <i className="font-normal">município a município</i>
-            </h1>
-            <p
-              data-reveal
-              style={{ "--reveal-delay": "90ms" } as React.CSSProperties}
-              className="font-mono text-sm sm:text-base text-foreground/70 text-balance mt-8 max-w-[700px] mx-auto lg:mx-0"
-            >
-              Ciência de dados, machine learning e geoprocessamento para
-              governos e empresas. Trabalhamos com as bases públicas nacionais e
-              com dados levantados em campo.
-            </p>
-
-            <div
-              data-reveal
-              style={{ "--reveal-delay": "180ms" } as React.CSSProperties}
-            >
-              <Link className="contents max-sm:hidden" href="/#contato">
-                <Button
-                  className="mt-14"
-                  onMouseEnter={() => setHovering(true)}
-                  onMouseLeave={() => setHovering(false)}
-                >
-                  [Falar com a Otimiza]
-                </Button>
-              </Link>
-              <Link className="contents sm:hidden" href="/#contato">
-                <Button
-                  size="sm"
-                  className="mt-14"
-                  onMouseEnter={() => setHovering(true)}
-                  onMouseLeave={() => setHovering(false)}
-                >
-                  [Falar com a Otimiza]
-                </Button>
-              </Link>
-            </div>
-          </div>
-
-          <div
+    <section
+      id="inicio"
+      data-theme="ink"
+      className="relative z-10 flex min-h-svh flex-col overflow-x-clip bg-background"
+    >
+      {/* O padding de cima reserva a altura do menu fixo; my-auto centraliza no
+          que sobra, sem invadir o menu em telas baixas (1366x768, 1280x720). */}
+      <div className="container relative z-10 my-auto pt-32 pb-20 md:pt-40">
+        <SplitLines
+          as="h1"
+          text="Economia regional,"
+          em="município a município"
+          className="font-display font-semibold text-[clamp(2.6rem,7.2vw,7.5rem)] leading-[0.98] tracking-[-0.035em] max-w-[11.5em] lg:max-w-[9.6em] text-balance"
+        />
+        {/* Rodada 4: sem convite de contato no topo (pedido do sócio). */}
+        <div className="mt-10 md:mt-14 max-w-[560px]">
+          <p
             data-reveal
-            style={{ "--reveal-delay": "270ms" } as React.CSSProperties}
+            data-halftone-hole="0.3"
+            style={{ "--reveal-delay": "260ms" } as React.CSSProperties}
+            className="font-mono text-base sm:text-lg leading-relaxed text-foreground/85 text-pretty"
           >
-            <FeaturedWork />
-          </div>
+            Estudos socioeconômicos, de mercado e de bioeconomia para governos
+            e empresas. Unimos bases públicas, pesquisa de campo e ciência de
+            dados para embasar cada decisão.
+          </p>
         </div>
       </div>
     </section>

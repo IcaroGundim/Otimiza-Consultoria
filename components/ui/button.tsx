@@ -28,6 +28,9 @@ const buttonVariants = cva(
         // Contorno de papel com o chanfro; preenche no hover.
         paperOutline: `${notchClip} bg-transparent border-paper text-paper [&>[data-border]]:bg-paper hover:bg-paper hover:text-ink`,
 
+        // Tinta chapada sem chanfro, para as seções em papel (versão editorial).
+        ink: "bg-ink border-ink text-paper hover:bg-[#2A2724] hover:border-[#2A2724] [&>[data-border]]:hidden",
+
         // Papel chapado sem chanfro, cantos retos.
         paperFlat:
           "bg-paper border-paper text-ink hover:bg-paper-dim hover:border-paper-dim [&>[data-border]]:hidden",

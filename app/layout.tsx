@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Figtree, Roboto_Mono } from "next/font/google";
 import "./globals.css";
+import { FundoOndas } from "@/components/gl/fundo-ondas";
 import { Header } from "@/components/header";
+import { PageCurtain } from "@/components/page-curtain";
+import { ScrollFx } from "@/components/scroll-fx";
 import { ScrollReveal } from "@/components/scroll-reveal";
 
 // Manual de Marca, 04 Tipografia: Figtree nos títulos e no wordmark,
@@ -22,11 +25,11 @@ const robotoMono = Roboto_Mono({
 export const metadata: Metadata = {
   title: "Otimiza Consultoria Econômica",
   description:
-    "Ciência de dados, machine learning e geoprocessamento para governos e empresas. Trabalhamos com as bases públicas nacionais e com dados levantados em campo.",
+    "Estudos socioeconômicos, de mercado e de bioeconomia para governos e empresas. Unimos bases públicas, pesquisa de campo e ciência de dados para embasar cada decisão.",
   openGraph: {
     title: "Otimiza Consultoria Econômica",
     description:
-      "Ciência de dados, machine learning e geoprocessamento para governos e empresas.",
+      "Estudos socioeconômicos, de mercado e de bioeconomia para governos e empresas.",
     locale: "pt_BR",
     type: "website",
   },
@@ -40,17 +43,28 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body
+        data-theme="ink"
         className={`${figtree.variable} ${robotoMono.variable} antialiased`}
         suppressHydrationWarning
       >
         {/* Sem JS o observer nunca roda, e o conteúdo ficaria invisível. */}
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}[data-reveal=clip]>*{clip-path:none!important}.ln-w>span{transform:none!important}`}</style>
         </noscript>
 
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:bg-paper focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:text-ink"
+        >
+          Pular para o conteúdo
+        </a>
+        {/* Fundo de ondas: um canvas fixo para todas as seções em tinta. */}
+        <FundoOndas />
         <Header />
         {children}
         <ScrollReveal />
+        <ScrollFx />
+        <PageCurtain />
       </body>
     </html>
   );

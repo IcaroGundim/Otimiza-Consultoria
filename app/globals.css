@@ -62,10 +62,21 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* Compensa o header fixo: sem isso o link de âncora joga o título da seção
    para baixo da barra. */
 section[id] {
   scroll-margin-top: 6rem;
+}
+
+/* A cortina leva o foco para a seção de destino (page-curtain.tsx). */
+section[tabindex="-1"]:focus {
+  outline: none;
 }
 
 /* Reveal na rolagem. O JS só marca [data-revealed] (ver scroll-reveal.tsx).
@@ -195,17 +206,407 @@ section[id] {
   }
 }
 
-#webgl {
-  top: 0;
-  left: 0;
-  position: fixed;
-  height: 100svh;
-  width: 100%;
-  z-index: 0;
-  pointer-events: none;
+/* ───────────────────────── Premium B · Editorial ─────────────────────────
+   Ritmo papel/tinta. Cada seção declara data-theme e redefine as variáveis
+   da marca; como o @theme é `inline`, as utilidades do Tailwind
+   (text-foreground, bg-background, border-border, text-muted) seguem a seção
+   sem trocar classe. O cabeçalho usa o mesmo atributo (data-theme = tom da
+   seção que passa por baixo dele). */
+[data-theme="ink"] {
+  --background: #0b0b0b;
+  --foreground: #f5f1e8;
+  --muted: #8a8578;
+  --border: #2a2724;
+  --surface: #111111;
 }
 
-#webgl canvas {
-  width: 100%;
-  height: 100%;
+[data-theme="paper"],
+[data-theme="paper-light"] {
+  --background: #f5f1e8;
+  --foreground: #111111;
+  /* #8A8578 sobre papel dá 3,4:1 e reprova texto pequeno; este dá 6,2:1. */
+  --muted: #5e594f;
+  --border: #cfc8b8;
+  --surface: #fffdf8;
+}
+
+[data-theme="paper-light"] {
+  --background: #fffdf8;
+  --surface: #f5f1e8;
+}
+
+/* No papel o amarelo não serve de foco (1,5:1); o foco vira tinta. */
+[data-theme^="paper"] :focus-visible {
+  outline-color: var(--foreground) !important;
+}
+
+/* O chanfro do botão (clip-path) corta outline e ring: o foco vai para dentro. */
+[data-slot="button"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -7px;
+}
+
+/* Rótulo de seção editorial: "01 —— Serviços". */
+.section-index {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--font-roboto-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.section-index::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── Títulos por linha, atrás de máscara (split-lines.tsx) ── */
+.ln-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* Folga para descendentes e para o itálico não serem cortados. */
+  padding: 0 0.08em 0.14em 0;
+  margin: 0 -0.08em -0.14em 0;
+}
+
+.ln-w > span {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="lines"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-reveal="lines"] .ln-w > span {
+    transform: translateY(108%);
+    transition: transform 0.95s var(--ease-out-expo);
+    transition-delay: calc(var(--reveal-delay, 0ms) + var(--l, 0) * 95ms);
+  }
+
+  [data-reveal="lines"][data-revealed] .ln-w > span {
+    transform: none;
+  }
+
+  /* Imagem que se revela por recorte (monument), de baixo para cima.
+     O recorte fica nos filhos: o IntersectionObserver do Chromium desconta o
+     clip-path do próprio alvo, e uma moldura recortada a 100% nunca "entraria". */
+  [data-reveal="clip"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-reveal="clip"] > * {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1.1s var(--ease-out-expo) var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal="clip"][data-revealed] > * {
+    clip-path: inset(0);
+  }
+}
+
+/* ── Trabalhos: faixa horizontal presa (iventions) ──
+   Só com tela larga, movimento liberado e o <html data-hscroll> que o
+   scroll-fx.tsx põe depois de hidratar; fora disso, a grade normal do
+   Tailwind. A largura da faixa é fixa em vw, então a altura da seção
+   (100vh + percurso) sai em CSS, sem medir nada. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html[data-hscroll] .gal {
+    --panel: 60vw;
+    --intro: 30vw;
+    --gap: 4vw;
+    --pad: 6vw;
+    /* pad + intro + 3 × (gap + painel) + pad − 100vw */
+    --travel: calc(var(--pad) * 2 + var(--intro) + 3 * (var(--gap) + var(--panel)) - 100vw);
+    height: calc(100vh + var(--travel));
+    view-timeline: --gal block;
+    padding-block: 0;
+    scroll-margin-top: 0;
+  }
+
+  html[data-hscroll] .gal-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding-top: 5.5rem;
+  }
+
+  html[data-hscroll] .gal-track {
+    display: flex;
+    align-items: stretch;
+    gap: var(--gap);
+    width: max-content;
+    max-width: none;
+    margin: 0;
+    padding-inline: var(--pad);
+  }
+
+  html[data-hscroll] .gal-intro {
+    width: var(--intro);
+    justify-content: flex-end;
+    padding-bottom: 1rem;
+  }
+
+  html[data-hscroll] .gal-panel {
+    width: var(--panel);
+  }
+
+  html[data-hscroll] .gal-frame {
+    aspect-ratio: auto;
+    height: calc(100vh - 21rem);
+    min-height: 15rem;
+  }
+
+  html[data-hscroll] .gal-frame[data-reveal="clip"] > * {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  html[data-hscroll] .gal-frame[data-reveal="clip"][data-revealed] > * {
+    clip-path: inset(0);
+  }
+
+  /* Zoom quase nulo: o print aparece inteiro (rodada 3). */
+  html[data-hscroll] .gal-img {
+    scale: 1.03;
+  }
+
+  html[data-hscroll] .gal-progress {
+    display: block;
+  }
+
+  @supports (animation-timeline: view()) {
+    html[data-hscroll] .gal-track {
+      animation: otz-gal-x linear both;
+      animation-timeline: --gal;
+      animation-range: contain 0% contain 100%;
+    }
+
+    /* Paralaxe: a imagem anda ao contrário da faixa, dentro da moldura. */
+    html[data-hscroll] .gal-img {
+      animation: otz-gal-img linear both;
+      animation-timeline: --gal;
+      animation-range: contain 0% contain 100%;
+    }
+
+    html[data-hscroll] .gal-progress > span {
+      animation: otz-grow linear both;
+      animation-timeline: --gal;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+
+  @supports not (animation-timeline: view()) {
+    html[data-hscroll] .gal-track {
+      transform: translateX(calc(var(--p, 0) * var(--travel) * -1));
+    }
+
+    html[data-hscroll] .gal-img {
+      transform: translateX(calc((0.5 - var(--p, 0)) * 3%));
+    }
+
+    html[data-hscroll] .gal-progress > span {
+      transform: scaleX(var(--p, 0));
+    }
+  }
+}
+
+@keyframes otz-gal-x {
+  to {
+    transform: translateX(calc(var(--travel) * -1));
+  }
+}
+
+@keyframes otz-gal-img {
+  from {
+    transform: translateX(1.5%);
+  }
+  to {
+    transform: translateX(-1.5%);
+  }
+}
+
+@keyframes otz-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ── Fundo de ondas (components/gl/fundo-ondas.tsx) ──
+   Um canvas fixo atrás da página: as seções em tinta ficam transparentes e o
+   mostram; as de papel seguem opacas por cima. Fora de camada, vence o
+   `bg-background` do Tailwind sem mexer nas classes de cada seção. */
+:is(section, footer)[data-theme="ink"] {
+  background-color: transparent;
+}
+
+/* ── Rodapé: wordmark gigante ──
+   O "O" de rede neural e o ponto vermelho ficam limpos (os pontos da máscara
+   brigavam com os nós da rede). Só "timiza" leva a trama, que some para baixo. */
+.halftone-mark svg + div > span:first-child {
+  -webkit-mask-image:
+    radial-gradient(circle, #000 46%, transparent 52%),
+    linear-gradient(to bottom, #000 20%, rgba(0, 0, 0, 0.15) 100%);
+  -webkit-mask-size: 7px 7px, 100% 100%;
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle, #000 46%, transparent 52%),
+    linear-gradient(to bottom, #000 20%, rgba(0, 0, 0, 0.15) 100%);
+  mask-size: 7px 7px, 100% 100%;
+  mask-composite: intersect;
+}
+
+/* ── Rodada 4 · Serviços e Sistema Otimiza (equipe de conteúdo) ──
+   Scroll-driven só com suporte e sem movimento reduzido: o bloco global de
+   `reduce` encurta a duração, mas não desliga animação ligada à rolagem. */
+
+/* Página de amostra que inclina com o ponteiro (services.tsx). */
+.sample-tilt {
+  --rx: 0deg;
+  --ry: -2deg;
+  perspective: 1000px;
+}
+.sample-tilt__page {
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 700ms var(--ease-out-expo);
+}
+/* Toque ou movimento reduzido: sem inclinação (no celular ela encostava na borda). */
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .sample-tilt__page { transform: none; }
+}
+
+/* Frase que se preenche palavra a palavra com a rolagem (glebich.com).
+   Sem suporte, a frase já nasce inteira em tinta. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fill-words .fw {
+      animation: otz-fill linear both;
+      animation-timeline: view();
+      animation-range: cover 18% cover 42%;
+    }
+  }
+}
+@keyframes otz-fill {
+  from { color: color-mix(in srgb, var(--foreground) 28%, transparent); }
+  to { color: var(--foreground); }
+}
+
+/* Órbita do topo do Sistema (orbita.tsx). */
+.orbita {
+  --r: 250px;
+  --cw: 188px;
+  perspective: 1400px;
+}
+@media (max-width: 767px) {
+  .orbita { --r: 128px; --cw: 128px; }
+}
+.orbita__cena {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg));
+  transition: transform 1400ms var(--ease-out-expo);
+}
+/* O ângulo do anel é uma propriedade registrada: anima pela rolagem e cada
+   cartão o compensa, ficando sempre de frente (como em volta do celular). */
+@property --giro {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: -20deg;
+}
+.orbita__anel {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--giro));
+}
+.orbita__card {
+  position: absolute;
+  left: 50%;
+  width: var(--cw);
+  margin-left: calc(var(--cw) / -2);
+  transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * (var(--a) + var(--giro))));
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .orbita__anel {
+      animation: otz-giro linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+@keyframes otz-giro {
+  from { --giro: -150deg; }
+  to { --giro: 150deg; }
+}
+
+/* Entradas de uma vez só, presas ao reveal do cartão (sem laço). */
+@media (prefers-reduced-motion: no-preference) {
+  .orbita__barra { animation: otz-grow-y 900ms var(--ease-out-expo) var(--d, 0ms) both; transform-origin: bottom; }
+  .orbita__linha { stroke-dasharray: 1; animation: otz-trace 1600ms var(--ease-out-expo) 400ms both; }
+
+  [data-reveal]:not([data-revealed]) .ilus-barra { transform: scaleY(0); }
+  [data-reveal]:not([data-revealed]) .ilus-linha { opacity: 0; transform: translateX(-12px); }
+  [data-reveal]:not([data-revealed]) .ilus-selo { transform: scale(0.4); opacity: 0; }
+  [data-reveal]:not([data-revealed]) .ilus-traco { stroke-dashoffset: 1; }
+  [data-reveal]:not([data-revealed]) .ilus-ponto { opacity: 0; }
+  [data-reveal]:not([data-revealed]) .passos__fio { transform: scaleX(0); }
+  .ilus-barra, .ilus-linha, .ilus-selo, .passos__fio {
+    transition: transform 800ms var(--ease-out-expo) calc(200ms + var(--d, 0ms)), opacity 600ms ease-out calc(200ms + var(--d, 0ms));
+  }
+  .ilus-traco { stroke-dasharray: 1; transition: stroke-dashoffset 1400ms var(--ease-out-expo) 300ms; }
+  .ilus-ponto { transition: opacity 400ms ease-out 1400ms; }
+  /* Os cartões reagem ao ponteiro sem sair do lugar. */
+  .group\/bloco:hover .ilus-barra:last-child { transform: scaleY(1.08); }
+  .group\/bloco:hover .ilus-selo:nth-child(-n+4) { background: #111111; }
+}
+@keyframes otz-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes otz-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ── Rodada 5 — design (5b: em laço) ──
+   Wordmark do fim de página (marca-fim.tsx). Enquanto ele está na tela,
+   "Otimiza." recolhe até "O." e volta, com pausa em cada estado, num ciclo de
+   7 s. A palavra "timiza" encolhe da direita para a esquerda (max-width em em,
+   do tamanho dela, para a curva não ter tempo morto) e o ponto vermelho, item
+   seguinte do flex, encosta no "O". Fora da tela o laço para (o atributo sai e
+   a palavra volta inteira). Sem trama de pontos (a .halftone-mark da rodada 4
+   ficou sem uso). `overflow: clip` e não `hidden`: não vira contêiner de
+   rolagem e não mexe na linha de base do flex. */
+.marca-fim svg + div > span:first-child {
+  max-width: 2.8em; /* medido: 2,776em com o recuo */
+  /* só na horizontal: com overflow: clip nos dois eixos, os pingos dos "i" eram cortados */
+  overflow-x: clip;
+  overflow-y: visible;
+  white-space: nowrap;
+}
+@keyframes marca-laco {
+  /* Otimiza. (pausa) → recolhe → O. (pausa) → abre → Otimiza. */
+  0%, 14% { max-width: 2.8em; padding-right: 0.08em; opacity: 1; }
+  36%, 60% { max-width: 0; padding-right: 0; opacity: 0; }
+  82%, 100% { max-width: 2.8em; padding-right: 0.08em; opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marca-fim[data-estado="laco"] svg + div > span:first-child {
+    animation: marca-laco 7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+}
+/* Movimento reduzido: "O.", parado. */
+@media (prefers-reduced-motion: reduce) {
+  .marca-fim svg + div > span:first-child {
+    max-width: 0;
+    padding-right: 0;
+    opacity: 0;
+  }
 }

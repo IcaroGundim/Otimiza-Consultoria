@@ -1,94 +1,105 @@
 // Conteúdo compartilhado entre header, menu mobile, seções e formulário: as
-// seis frentes e os trabalhos aparecem em vários lugares e precisam dizer a
-// mesma coisa em todos.
+// frentes e os trabalhos aparecem em vários lugares e precisam dizer a mesma
+// coisa em todos.
 
 export interface Service {
-  num: string;
+  /** Identificador estável, usado em ?frente= para pré-selecionar o formulário. */
+  id: string;
   title: string;
   /** Nome curto, para menus e para o seletor do formulário. */
   short: string;
   /** Uma linha, para o dropdown do header. */
   summary: string;
   description: string;
-  tags: string[];
+  /** Trabalhos publicados desta frente: só com eles aparece "[Ver trabalhos]". */
+  works?: WorkType[];
+  /** Selo e página própria (frente ainda não lançada). */
+  badge?: string;
+  href?: string;
 }
 
 export const services: Service[] = [
   {
-    num: "I",
-    title: "Ciência de Dados",
-    short: "Ciência de Dados",
+    id: "pesquisas",
+    title: "Pesquisas de opinião, eleitorais, socioeconômicas e setoriais",
+    short: "Pesquisas",
     summary:
-      "IBGE, RAIS, Datasus e portais de transparência em indicadores comparáveis.",
+      "Opinião pública, eleitoral, socioeconômica e setorial, do plano amostral ao relatório.",
     description:
-      "Integração e limpeza de bases públicas dispersas — IBGE, RAIS, Datasus, portais de transparência — em indicadores comparáveis entre municípios.",
-    tags: ["IBGE", "RAIS", "Datasus", "Portais de transparência"],
+      "Pesquisas de opinião pública, eleitorais, socioeconômicas e setoriais. Em cada pesquisa: plano amostral, questionário, campo e tratamento dos dados.",
+    works: ["pesquisa"],
   },
   {
-    num: "II",
-    title: "Machine Learning",
-    short: "Machine Learning",
+    id: "economia-regional",
+    title: "Economia regional e cadeias produtivas",
+    short: "Economia regional",
     summary:
-      "Projeção de demanda, classificação de risco e segmentação de municípios.",
+      "Potencialidades municipais, cadeias produtivas, logística e comércio exterior.",
     description:
-      "Modelos preditivos e de agrupamento: projeção de demanda, classificação de risco e segmentação de municípios por perfil produtivo.",
-    tags: [
-      "Projeção de demanda",
-      "Classificação de risco",
-      "Segmentação de municípios",
-    ],
+      "Estudos de potencialidades municipais, de cadeias produtivas, inclusive as da bioeconomia, de logística e de comércio exterior, para orientar investimento e política pública.",
+    works: ["mapa"],
   },
   {
-    num: "III",
-    title: "Geoprocessamento",
-    short: "Geoprocessamento",
+    id: "estudos-de-mercado",
+    title: "Estudos de mercado e ambiente de negócios",
+    short: "Estudos de mercado",
     summary:
-      "Cartografia temática e análise espacial: onde está a produção e por onde escoa.",
+      "Para empresários: diagnóstico, estudo de mercado e viabilidade econômica.",
     description:
-      "Cartografia temática e análise espacial: onde está a produção e por onde ela escoa.",
-    tags: [
-      "Cartografia temática",
-      "Análise espacial",
-      "Malha rodoviária e hidroviária",
-    ],
+      "Para o empresário que vai abrir, ampliar ou investir: diagnóstico empresarial, estudo de mercado e análise de viabilidade econômica.",
   },
   {
-    num: "IV",
-    title: "Dashboards Interativos",
-    short: "Dashboards Interativos",
+    id: "projetos-e-incentivos",
+    title: "Elaboração de projetos e acesso a incentivos",
+    short: "Projetos e incentivos",
     summary:
-      "Filtros por recorte e período, com a leitura pronta para quem decide.",
+      "Projetos para empresas e terceiro setor; enquadramento em incentivos estaduais.",
     description:
-      "Painéis onde o dado é explorado e explicado: filtros por recorte e período, séries que atualizam na mesma tela e a leitura pronta para quem decide.",
-    tags: ["Filtros por recorte", "Séries por período", "Leitura para gestores"],
+      "Elaboração de projetos para empresas e para o terceiro setor. Enquadramento da empresa em incentivos e programas econômicos do Estado do Acre.",
   },
   {
-    num: "V",
-    title: "Pesquisas Eleitorais",
-    short: "Pesquisas Eleitorais",
-    summary:
-      "Intenção de voto, rejeição e avaliação de gestão, com margem declarada.",
+    id: "boletins",
+    title: "Boletins e monitoramento",
+    short: "Boletins",
+    summary: "Boletins setoriais para sindicatos, associações e empresas.",
     description:
-      "Intenção de voto, rejeição e avaliação de gestão. Cada número sai com plano amostral, recorte e margem de erro declarados.",
-    tags: [
-      "Intenção de voto",
-      "Rejeição",
-      "Avaliação de gestão",
-      "Margem de erro declarada",
-    ],
+      "Boletins setoriais e regionais para sindicatos, associações e empresas, com séries atualizadas e a leitura pronta para quem decide.",
   },
   {
-    num: "VI",
+    id: "dados-paineis-mapas",
+    title: "Dados, painéis e mapas",
+    short: "Dados, painéis e mapas",
+    summary:
+      "Bases públicas, modelos preditivos, cartografia e painéis interativos.",
+    description:
+      "Bases públicas dispersas, como IBGE, RAIS e Datasus, viram indicadores comparáveis, modelos preditivos, mapas temáticos e painéis interativos.",
+    works: ["dashboard", "mapa"],
+  },
+  {
+    id: "capacitacao",
     title: "Capacitação e Treinamento em Análise de Dados",
     short: "Capacitação em Dados",
-    summary: "Leitura de indicadores, Excel avançado, SQL e visualização.",
+    summary:
+      "R com PNAD e bases públicas, dados da própria organização, Excel, SQL e visualização.",
     description:
-      "Oficinas e trilhas formativas para equipes técnicas e gestores: leitura crítica de indicadores, Excel avançado, SQL, visualização e comunicação de dados.",
-    tags: ["Leitura de indicadores", "Excel avançado", "SQL", "Visualização"],
+      "Oficinas para equipes técnicas e gestores: leitura de indicadores, R com a PNAD e outras bases públicas, análise dos dados da própria organização, Excel, SQL e visualização.",
+  },
+  {
+    id: "sistema-otimiza",
+    title: "Sistema Otimiza",
+    short: "Sistema Otimiza",
+    summary:
+      "Clientes, finanças e fidelização num só sistema.",
+    description:
+      "Clientes, finanças e fidelização da sua empresa num só sistema. A Otimiza monta e mantém o sistema, e um economista acompanha os números.",
+    badge: "Em construção",
+    href: "/sistema-otimiza",
   },
 ];
 
 export const MAP_PDF = "/mapa-potencialidades-acre.pdf";
+export const MAP_EXCERPTS_PDF = "/mapa/mapa-de-potencialidades-trechos.pdf";
+export const MAP_PAGE = "/trabalhos/mapa-de-potencialidades";
 
 export type WorkType = "mapa" | "dashboard" | "pesquisa";
 
@@ -99,12 +110,12 @@ export interface Work {
   shortLabel: string;
   title: string;
   description: string;
+  /** Rodada 5: não aparece mais no card (os números ficaram no 3º diferencial). Guardado para o sócio decidir. */
   meta: string;
   cta: string;
   href: string;
-  /** Número grande do card, contado de 0 até o valor quando o card entra. */
-  figure?: { value: number; label: string };
-  figureLabel?: string;
+  /** Print do trabalho mostrado no topo do card. */
+  image: { src: string; alt: string; width: number; height: number };
 }
 
 export const works: Work[] = [
@@ -115,9 +126,15 @@ export const works: Work[] = [
     title: "Mapa de Potencialidades do Acre",
     description:
       "Produção agropecuária e extrativa dos 22 municípios cruzada com a malha rodoviária e hidroviária.",
-    meta: "22 municípios · 05 regionais · 02 modais",
-    cta: "[Abrir PDF]",
-    href: MAP_PDF,
+    meta: "13 municípios em campo · 22 com dados secundários · 05 regionais",
+    cta: "[Ver mapa e trechos do relatório]",
+    href: MAP_PAGE,
+    image: {
+      src: "/mapa-potencialidades-acre-1200.webp",
+      alt: "Mapa de Potencialidades do Acre: as cinco regionais com as cadeias produtivas de cada município",
+      width: 1200,
+      height: 849,
+    },
   },
   {
     type: "dashboard",
@@ -125,11 +142,16 @@ export const works: Work[] = [
     shortLabel: "Dashboard interativo",
     title: "Painel Municipal Integrado",
     description:
-      "Indicadores econômicos do Mapa de Potencialidades do Acre, município a município, em um painel navegável.",
+      "Indicadores econômicos do Mapa de Potencialidades do Acre, por município, em um painel navegável.",
     meta: "forumdoacre.vercel.app",
     cta: "[Abrir dashboard]",
     href: "https://forumdoacre.vercel.app/",
-    figureLabel: "Município a município",
+    image: {
+      src: "/trabalhos/painel-municipal-integrado-1200.webp",
+      alt: "Tela do Painel Municipal Integrado: mapa dos municípios do Acre colorido pelo IFDM, com os indicadores de Rio Branco ao lado",
+      width: 1200,
+      height: 750,
+    },
   },
   {
     type: "pesquisa",
@@ -140,8 +162,13 @@ export const works: Work[] = [
       "Diagnóstico e percepções empresariais, com o Índice de Ambiente de Negócios (IAN).",
     meta: "586 empresas · 12 municípios · IAN em 7 dimensões",
     cta: "[Abrir pesquisa]",
-    href: "https://drive.google.com/drive/folders/1RnPrnfBJh_uD_DqTRpBUnyd6ivk__iGr",
-    figure: { value: 586, label: "empresas ouvidas" },
+    href: "https://forumdoacre.org.br/artigos/ee-2026-05-ambiente-de-negocios-do-acre-2026-diagnostico-e-percepcoes-empresariais",
+    image: {
+      src: "/trabalhos/ambiente-de-negocios-2026-1200.webp",
+      alt: "Página da pesquisa Ambiente de Negócios do Acre 2026 no site do Fórum Empresarial: capa da publicação, título, resumo e botão para baixar o PDF",
+      width: 1200,
+      height: 750,
+    },
   },
 ];
 
@@ -158,8 +185,8 @@ export function selectService(index: number) {
 }
 
 /**
- * Pede ao formulário de contato que já venha com a frente escolhida. Usado
- * pelo botão "[Falar sobre este serviço]" da seção de serviços.
+ * Pede ao formulário de contato que já venha com a frente escolhida. Hoje só
+ * entra por ?frente=<id> na URL (rodada 4 tirou os convites espalhados).
  */
 export const PREFILL_CONTACT_EVENT = "otimiza:prefill-contact";
 

@@ -7,13 +7,15 @@ import { TrabalhosRealizados } from "@/components/trabalhos-realizados";
 
 export default function Home() {
   return (
-    <main>
-      <Hero />
-      <Services />
-      <TrabalhosRealizados />
-      <Differentials />
-      <ContactSection />
+    <>
+      <main id="conteudo" tabIndex={-1} className="outline-none">
+        <Hero />
+        <Services />
+        <TrabalhosRealizados />
+        <Differentials />
+        <ContactSection />
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

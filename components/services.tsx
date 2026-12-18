@@ -1,209 +1,228 @@
 "use client";
 
-import { prefillContact, SELECT_SERVICE_EVENT, services } from "@/lib/content";
+import { SELECT_SERVICE_EVENT, services, works, type Service } from "@/lib/content";
 import { cn } from "@/lib/utils";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { Button } from "./ui/button";
+import { useEffect, useState } from "react";
+import { SplitLines } from "./split-lines";
 
-const ROW = 68; // altura de cada aba, em px; o indicador desliza de ROW em ROW
+/**
+ * Rodada 4: as frentes viram um índice de relatório (fio, título, resumo),
+ * não cards com tags. Rodada 5: sem numeral romano nem lista "Inclui"; o
+ * resumo da linha dá lugar ao texto completo quando ela abre (um texto por vez). A linha aberta se desdobra no lugar, o ponto
+ * vermelho da marca fecha o título dela, e o texto vem em dois tons: a
+ * primeira oração em tinta, o resto em muted. Referências: glebich.com (fio +
+ * rótulo + link; ponto vermelho no "atual") e gettakecontrol.app (texto em
+ * dois tons). Sem convite de contato aqui: o único fica na seção Contato.
+ */
+
+// Primeira oração (até o primeiro ".", ":" ou ";") em destaque; o resto em muted.
+function splitLead(text: string): [string, string] {
+  const m = /^([\s\S]+?[.:;])\s+([\s\S]+)$/.exec(text);
+  return m ? [m[1], m[2]] : [text, ""];
+}
+
+const enter = (delay: number) => ({ "--stagger": `${delay}ms` }) as React.CSSProperties;
 
 export function Services() {
-  const [selected, setSelected] = useState(0);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [open, setOpen] = useState<number | null>(0);
 
   // O dropdown do header e o menu mobile pedem uma frente específica.
   useEffect(() => {
     const onSelect = (event: Event) => {
       const index = (event as CustomEvent<number>).detail;
-      if (index >= 0 && index < services.length) setSelected(index);
+      if (index >= 0 && index < services.length) setOpen(index);
     };
     window.addEventListener(SELECT_SERVICE_EVENT, onSelect);
     return () => window.removeEventListener(SELECT_SERVICE_EVENT, onSelect);
   }, []);
 
-  // Setas movem entre as abas, como pede o padrão de tablist.
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    const keys: Record<string, number> = {
-      ArrowDown: 1,
-      ArrowRight: 1,
-      ArrowUp: -1,
-      ArrowLeft: -1,
-    };
-    let next: number | undefined;
-    if (event.key in keys) {
-      next = (selected + keys[event.key] + services.length) % services.length;
-    } else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = services.length - 1;
-    if (next === undefined) return;
-    event.preventDefault();
-    setSelected(next);
-    tabRefs.current[next]?.focus();
-  };
-
-  const current = services[selected];
-  const enter = (delay: number) =>
-    ({ "--stagger": `${delay}ms` }) as React.CSSProperties;
-
   return (
-    <section id="servicos" className="relative z-10 py-20 md:py-28">
+    <section
+      id="servicos"
+      data-theme="paper"
+      className="relative z-10 bg-background text-foreground py-20 md:py-32"
+    >
       <div className="container">
-        <p
-          data-reveal
-          className="font-mono font-medium text-xs uppercase tracking-[0.16em] text-primary"
-        >
-          Serviços
+        <p data-reveal className="section-index">
+          <span>Serviços</span>
         </p>
-        <h2
-          data-reveal
-          style={{ "--reveal-delay": "90ms" } as React.CSSProperties}
-          className="font-display font-semibold text-3xl sm:text-4xl md:text-5xl max-w-4xl text-balance mt-4"
-        >
-          Seis frentes de trabalho, do desenho da amostra à defesa dos
-          resultados.
-        </h2>
+        <SplitLines
+          text="Frentes de trabalho, do desenho da amostra à defesa dos resultados."
+          delay={90}
+          className="font-display font-semibold text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.02] tracking-[-0.03em] max-w-[16em] text-balance mt-8"
+        />
 
-        <div
-          data-reveal
-          style={{ "--reveal-delay": "180ms" } as React.CSSProperties}
-          className="grid gap-6 lg:gap-8 mt-12 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] xl:grid-cols-[440px_minmax(0,1fr)]"
-        >
-          <div
-            role="tablist"
-            aria-orientation="vertical"
-            aria-label="Serviços"
-            onKeyDown={onKeyDown}
-            className="relative flex flex-col self-start border-t border-border bg-background/45 backdrop-blur-sm"
-          >
-            <div
-              aria-hidden
-              className="absolute inset-x-0 top-0 bg-ink transition-transform duration-[420ms] ease-(--ease-out-expo)"
-              style={{ height: ROW, transform: `translateY(${selected * ROW}px)` }}
-            >
-              <div className="absolute left-0 top-0 bottom-px w-0.5 bg-primary" />
-            </div>
-            {services.map((service, i) => {
-              const active = i === selected;
-              return (
-                <button
-                  key={service.num}
-                  ref={(el) => {
-                    tabRefs.current[i] = el;
-                  }}
-                  id={`servico-tab-${i}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  aria-controls="servico-painel"
-                  tabIndex={active ? 0 : -1}
-                  onClick={() => setSelected(i)}
-                  style={{ height: ROW }}
-                  className="group relative grid grid-cols-[52px_minmax(0,1fr)_20px] items-center gap-2 border-b border-border px-5 text-left cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-                >
-                  <span
-                    className={cn(
-                      "font-mono text-[11px] tracking-[0.14em] transition-colors duration-[240ms]",
-                      active ? "text-primary" : "text-muted"
-                    )}
-                  >
-                    {service.num}
-                  </span>
-                  <span
-                    className={cn(
-                      "font-display font-semibold text-lg md:text-[19px] truncate transition-colors duration-[240ms]",
-                      active
-                        ? "text-foreground"
-                        : "text-foreground/60 group-hover:text-foreground"
-                    )}
-                  >
-                    {service.short}
-                  </span>
-                  <ArrowRight
-                    aria-hidden
-                    size={18}
-                    className={cn(
-                      "text-primary transition-[opacity,transform] duration-[240ms,420ms] ease-(--ease-out-expo)",
-                      active ? "opacity-100" : "opacity-0 -translate-x-2"
-                    )}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          {/* A chave troca a cada aba: o painel remonta e refaz a entrada. */}
-          <div
-            key={selected}
-            id="servico-painel"
-            role="tabpanel"
-            aria-labelledby={`servico-tab-${selected}`}
-            className="relative overflow-hidden flex flex-col gap-7 border border-border bg-ink/80 backdrop-blur-sm rounded-[4px] p-7 md:px-14 md:py-13 min-h-[420px]"
-          >
-            <span
-              aria-hidden
-              className="absolute right-6 md:right-10 top-2 font-display font-black text-[140px] md:text-[200px] leading-none tracking-[-0.04em] text-[#1A1A1A] [animation:otz-numeral_700ms_var(--ease-out-expo)_both]"
-            >
-              {current.num}
-            </span>
-            <span
-              style={enter(0)}
-              className="otz-enter relative font-mono text-xs tracking-[0.14em] text-muted"
-            >
-              {current.num} de VI
-            </span>
-            <h3
-              style={enter(40)}
-              className="otz-enter relative font-display font-black text-3xl md:text-[44px] leading-[1.05] tracking-[-0.035em] max-w-[560px] text-balance"
-            >
-              {current.title}
-            </h3>
-            <p
-              style={enter(90)}
-              className="otz-enter relative font-mono text-sm md:text-base leading-[1.7] text-foreground/70 max-w-[640px] text-pretty"
-            >
-              {current.description}
-            </p>
-            <div className="relative flex flex-col gap-3">
-              <span
-                style={enter(130)}
-                className="otz-enter font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
-              >
-                Inclui
-              </span>
-              <ul className="flex flex-wrap gap-2">
-                {current.tags.map((tag, i) => (
-                  <li
-                    key={tag}
-                    style={enter(150 + i * 40)}
-                    className="otz-enter inline-flex h-[30px] items-center rounded-[2px] border border-[#2E2E2E] px-3 font-mono text-xs tracking-[0.06em] text-[#D6D2C8]"
-                  >
-                    {tag}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div
-              style={enter(150 + current.tags.length * 40)}
-              className="otz-enter relative mt-auto flex flex-wrap items-center gap-x-8 gap-y-4"
-            >
-              <Link
-                className="contents"
-                href="/#contato"
-                onClick={() => prefillContact(selected)}
-              >
-                <Button size="sm">[Falar sobre este serviço]</Button>
-              </Link>
-              <Link
-                href="/#trabalhos"
-                className="font-mono text-[13px] uppercase text-muted transition-colors duration-150 hover:text-primary"
-              >
-                [Ver trabalhos]
-              </Link>
-            </div>
-          </div>
-        </div>
+        <ol className="mt-14 md:mt-20 border-t border-foreground">
+          {services.map((service, i) => (
+            <ServiceRow
+              key={service.id}
+              service={service}
+              index={i}
+              isOpen={open === i}
+              onToggle={() => setOpen((cur) => (cur === i ? null : i))}
+            />
+          ))}
+        </ol>
       </div>
     </section>
+  );
+}
+
+function ServiceRow({
+  service,
+  index,
+  isOpen,
+  onToggle,
+}: {
+  service: Service;
+  index: number;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  const [lead, rest] = splitLead(service.description);
+  const related = works.filter((w) => service.works?.includes(w.type));
+  const headId = `servico-${service.id}`;
+  const bodyId = `servico-${service.id}-corpo`;
+
+  return (
+    <li
+      data-reveal
+      style={{ "--reveal-delay": `${Math.min(index, 6) * 50}ms` } as React.CSSProperties}
+      className="group/row relative border-b border-border"
+    >
+      {/* Fio em tinta que se desenha da esquerda ao passar o mouse ou abrir. */}
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-x-0 -bottom-px h-px origin-left bg-foreground transition-transform duration-700 ease-(--ease-out-expo)",
+          isOpen ? "scale-x-100" : "scale-x-0 group-hover/row:scale-x-100"
+        )}
+      />
+      <h3>
+        <button
+          id={headId}
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={bodyId}
+          onClick={onToggle}
+          className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_24px] items-baseline gap-x-3 py-6 text-left md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_28px] md:gap-x-6 md:py-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+        >
+          <span
+            className={cn(
+              "font-display font-semibold text-[26px] leading-[1.05] tracking-[-0.03em] transition-[color,translate] duration-500 ease-(--ease-out-expo) sm:text-4xl lg:text-5xl",
+              isOpen
+                ? "text-foreground"
+                : "text-foreground/60 group-hover/row:translate-x-2 group-hover/row:text-foreground"
+            )}
+          >
+            {service.short}
+            <span
+              aria-hidden
+              className={cn(
+                "inline-block text-red transition-[opacity,scale] duration-500 ease-(--ease-out-expo)",
+                isOpen ? "scale-100 opacity-100" : "scale-0 opacity-0"
+              )}
+            >
+              .
+            </span>
+            {service.badge && (
+              <span className="ml-3 inline-flex translate-y-[-0.35em] items-center gap-1.5 align-middle font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-foreground">
+                <span aria-hidden className="size-1.5 rounded-full bg-red" />
+                {service.badge}
+              </span>
+            )}
+          </span>
+          <span
+            className={cn(
+              "col-start-1 mt-2 font-mono text-xs leading-relaxed text-muted text-pretty md:col-start-2 md:mt-0 md:text-sm",
+              isOpen && "hidden"
+            )}
+          >
+            {service.summary}
+          </span>
+          {/* Mais/menos desenhado: a barra vertical gira e some ao abrir. */}
+          <span
+            aria-hidden
+            className="relative col-start-2 row-start-1 size-4 self-center justify-self-end md:col-start-3 md:size-5"
+          >
+            <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-foreground" />
+            <span
+              className={cn(
+                "absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-foreground transition-transform duration-500 ease-(--ease-out-expo)",
+                isOpen ? "rotate-90 scale-y-0" : "rotate-0"
+              )}
+            />
+          </span>
+        </button>
+      </h3>
+
+      {/* grid-rows 0fr→1fr anima a altura sem medir; inert tira do Tab e do leitor quando fechada. */}
+      <div
+        id={bodyId}
+        role="region"
+        aria-labelledby={headId}
+        inert={!isOpen}
+        className={cn(
+          "grid transition-[grid-template-rows] duration-[560ms] ease-(--ease-out-expo)",
+          isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        )}
+      >
+        <div className="overflow-hidden">
+          {isOpen && (
+            <div className="grid gap-10 pb-12 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-x-6 md:pb-16">
+              <div>
+                <p
+                  style={enter(60)}
+                  className="otz-enter max-w-[40ch] font-display text-xl leading-[1.35] tracking-[-0.01em] text-pretty md:text-2xl"
+                >
+                  <span className="font-semibold text-foreground">{lead}</span>{" "}
+                  {rest && <span className="text-muted">{rest}</span>}
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-8">
+                {related.length > 0 && (
+                  <div style={enter(200)} className="otz-enter flex flex-col gap-2">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+                      {related.length > 1 ? "Ver trabalhos" : "Ver trabalho"}
+                    </span>
+                    {related.map((work) => (
+                      <Link
+                        key={work.type}
+                        href={work.href}
+                        {...(work.href.startsWith("http")
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {})}
+                        className="group/link inline-flex w-fit items-center gap-1.5 font-display text-lg font-semibold tracking-[-0.01em] underline decoration-border underline-offset-[6px] transition-colors duration-200 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                      >
+                        {work.title}
+                        <ArrowUpRight
+                          aria-hidden
+                          size={16}
+                          className="transition-transform duration-300 ease-(--ease-out-expo) group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
+                        />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                {service.href && (
+                  <Link
+                    href={service.href}
+                    style={enter(200)}
+                    className="otz-enter group/link inline-flex w-fit items-center gap-1.5 font-display text-lg font-semibold tracking-[-0.01em] underline decoration-border underline-offset-[6px] transition-colors duration-200 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  >
+                    Conhecer o {service.short}
+                    <ArrowUpRight aria-hidden size={16} className="transition-transform duration-300 ease-(--ease-out-expo) group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </li>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /**
@@ -10,6 +11,9 @@ import { useEffect } from "react";
  * sendo server components e nenhum wrapper extra entra no DOM.
  */
 export function ScrollReveal() {
+  // Refaz a cada rota: o layout não remonta, e sem isso a home voltaria de
+  // /diagnostico (navegação do cliente) com todo o conteúdo invisível.
+  const pathname = usePathname();
   useEffect(() => {
     const elements = Array.from(
       document.querySelectorAll<HTMLElement>("[data-reveal]")
@@ -33,12 +37,13 @@ export function ScrollReveal() {
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.1, rootMargin: "0px 0px -10% 0px" }
+      // threshold 0: um bloco mais alto que a tela nunca chegaria a 10% visível (rodada 5b).
+      { threshold: 0, rootMargin: "0px 0px -10% 0px" }
     );
 
     for (const el of elements) observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   return null;
 }

@@ -6,7 +6,6 @@ import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { CtaButton } from "./cta-button";
 
 interface MobileMenuProps {
   className?: string;
@@ -47,14 +46,31 @@ export const MobileMenu = ({ className }: MobileMenuProps) => {
     document.body.style.overflow = "hidden";
     navRef.current?.querySelector<HTMLElement>("a, button")?.focus();
 
+    // O resto da página fica inerte: o foco não escapa para trás do painel.
+    const rest = document.querySelectorAll<HTMLElement>("main, footer");
+    rest.forEach((el) => (el.inert = true));
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setIsOpen(false);
-      buttonRef.current?.focus();
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        buttonRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      // Laço de Tab entre os itens do painel e o botão que o fecha.
+      const items = [
+        ...(navRef.current?.querySelectorAll<HTMLElement>("a[href], button") ?? []),
+        buttonRef.current,
+      ].filter((el): el is HTMLElement => !!el && !el.closest("[inert]"));
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      const next = (at + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+      event.preventDefault();
+      items[at === -1 ? 0 : next]?.focus();
     };
     document.addEventListener("keydown", onKey);
 
     return () => {
+      rest.forEach((el) => (el.inert = false));
       document.body.style.overflow = overflow;
       document.removeEventListener("keydown", onKey);
     };
@@ -82,6 +98,9 @@ export const MobileMenu = ({ className }: MobileMenuProps) => {
     <div
       inert={!isOpen}
       aria-hidden={!isOpen}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
       className="lg:hidden fixed inset-0 z-40 bg-background"
       style={{
         clipPath: isOpen ? "inset(0 0 0 0)" : "inset(0 0 100% 0)",
@@ -92,7 +111,7 @@ export const MobileMenu = ({ className }: MobileMenuProps) => {
       <nav
         ref={navRef}
         id="mobile-menu"
-        aria-label="Menu"
+        aria-label="Navegação"
         key={opens}
         className="container flex h-full flex-col pt-28 pb-8 overflow-y-auto"
       >
@@ -134,9 +153,10 @@ export const MobileMenu = ({ className }: MobileMenuProps) => {
           >
             <div className="min-h-0 overflow-hidden">
               <ul key={String(servicesOpen)} className="flex flex-col pb-3.5">
-                {services.map((service, i) => (
+                {/* O Sistema Otimiza tem linha própria no menu, com o selo. */}
+                {services.map((service, i) => !service.href && (
                   <li
-                    key={service.num}
+                    key={service.id}
                     style={{ "--stagger": `${80 + i * 35}ms` } as React.CSSProperties}
                     className={cn(
                       servicesOpen &&
@@ -149,11 +169,8 @@ export const MobileMenu = ({ className }: MobileMenuProps) => {
                         selectService(i);
                         close();
                       }}
-                      className="flex min-h-11 items-baseline gap-3 py-2.5 font-mono text-sm text-foreground/85 transition-colors duration-150 hover:text-foreground"
+                      className="flex min-h-11 items-baseline gap-3 py-2.5 font-mono text-sm text-foreground/85 transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
-                      <span className="w-6 text-[10px] tracking-[0.14em] text-muted">
-                        {service.num}
-                      </span>
                       {service.short}
                     </Link>
                   </li>
@@ -179,21 +196,27 @@ export const MobileMenu = ({ className }: MobileMenuProps) => {
         >
           Diferenciais
         </Link>
-
-        <div
+        <Link
+          href="/sistema-otimiza"
+          onClick={close}
           style={row(4)}
-          className="mt-auto flex flex-col gap-4 pt-10 [animation:otz-rise_560ms_var(--ease-out-expo)_var(--stagger)_both]"
+          className={cn(rowClass, "items-center gap-3 [animation:otz-rise_560ms_var(--ease-out-expo)_var(--stagger)_both]")}
         >
-          <CtaButton href="/#contato" size="lg" onClick={close} className="w-full">
-            Falar com a Otimiza
-          </CtaButton>
-          <a
-            href="mailto:contato@otimizaconsultoria.com.br"
-            className="text-center font-mono text-xs text-[#A3A099] transition-colors duration-150 hover:text-foreground"
-          >
-            contato@otimizaconsultoria.com.br
-          </a>
-        </div>
+          Sistema Otimiza
+          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-primary">
+            Em construção
+          </span>
+        </Link>
+
+        {/* Rodada 4: sem botão amarelo de convite; "Contato" é uma linha como as outras. */}
+        <Link
+          href="/#contato"
+          onClick={close}
+          style={row(5)}
+          className={cn(rowClass, "[animation:otz-rise_560ms_var(--ease-out-expo)_var(--stagger)_both]")}
+        >
+          Contato
+        </Link>
       </nav>
     </div>
   );

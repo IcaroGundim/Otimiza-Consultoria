@@ -1,6 +1,6 @@
 "use client";
 
-import { PREFILL_CONTACT_EVENT, services } from "@/lib/content";
+import { PREFILL_CONTACT_EVENT, prefillContact, services } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { Check, ChevronDown } from "lucide-react";
 import {
@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Logo } from "./logo";
+import { SplitLines } from "./split-lines";
 import { Button } from "./ui/button";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
@@ -36,8 +36,8 @@ const MIN_MESSAGE = 20;
 const MAX_MESSAGE = 3000;
 
 const serviceOptions = [
-  ...services.map((s) => ({ num: s.num, label: s.title })),
-  { num: "—", label: "Ainda não sei" },
+  ...services.map((s) => ({ label: s.title })),
+  { label: "Ainda não sei" },
 ];
 
 const fieldClass =
@@ -55,6 +55,8 @@ export function ContactSection() {
   const [formData, setFormData] = useState<ContactFormData>(initialFormData);
   const [status, setStatus] = useState<FormStatus>("idle");
   const [feedback, setFeedback] = useState("");
+  // Campo do último erro de validação, para aria-invalid e foco.
+  const [errorField, setErrorField] = useState<keyof ContactFormData | null>(null);
 
   const [listOpen, setListOpen] = useState(false);
   const [activeOption, setActiveOption] = useState(0);
@@ -64,7 +66,13 @@ export function ContactSection() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
+  const invalid = (field: keyof ContactFormData) =>
+    errorField === field
+      ? ({ "aria-invalid": true, "aria-describedby": "form-feedback" } as const)
+      : {};
+
   const resetStatus = () => {
+    setErrorField(null);
     if (status !== "idle") {
       setStatus("idle");
       setFeedback("");
@@ -78,13 +86,18 @@ export function ContactSection() {
       resetStatus();
     };
 
-  // "[Falar sobre este serviço]" chega aqui com a frente já escolhida.
+  // Uma frente pedida por evento (ou por ?frente= na URL) chega aqui já escolhida.
   useEffect(() => {
     const onPrefill = (event: Event) => {
       const option = serviceOptions[(event as CustomEvent<number>).detail];
       if (option) setFormData((current) => ({ ...current, service: option.label }));
     };
     window.addEventListener(PREFILL_CONTACT_EVENT, onPrefill);
+    // Vindo de outra página (ex.: /sistema-otimiza), a frente chega na URL
+    // (?frente=<id>) e entra pelo mesmo evento, depois da hidratação.
+    const id = new URLSearchParams(window.location.search).get("frente");
+    const index = services.findIndex((s) => s.id === id);
+    if (index >= 0) queueMicrotask(() => prefillContact(index));
     return () => window.removeEventListener(PREFILL_CONTACT_EVENT, onPrefill);
   }, []);
 
@@ -140,22 +153,22 @@ export function ContactSection() {
     }
   };
 
-  const validate = () => {
+  const validate = (): [keyof ContactFormData, string] | null => {
     if (!formData.name.trim()) {
-      return "Informe seu nome.";
+      return ["name", "Informe seu nome."];
     }
 
     if (!formData.email.trim()) {
-      return "Informe seu e-mail.";
+      return ["email", "Informe seu e-mail."];
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(formData.email)) {
-      return "Informe um e-mail válido.";
+      return ["email", "Informe um e-mail válido."];
     }
 
     if (formData.message.trim().length < MIN_MESSAGE) {
-      return "Descreva sua necessidade em pelo menos 20 caracteres.";
+      return ["message", "Descreva sua necessidade em pelo menos 20 caracteres."];
     }
 
     return null;
@@ -163,11 +176,14 @@ export function ContactSection() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (status === "submitting") return;
 
     const validationError = validate();
     if (validationError) {
       setStatus("error");
-      setFeedback(validationError);
+      setFeedback(validationError[1]);
+      setErrorField(validationError[0]);
+      document.getElementById(validationError[0])?.focus();
       return;
     }
 
@@ -222,28 +238,26 @@ export function ContactSection() {
   );
 
   return (
-    <section id="contato" className="relative z-10 py-20 md:py-28">
-      <div className="container">
+    <section
+      id="contato"
+      data-theme="ink"
+      className="relative z-10 overflow-x-clip bg-background py-20 md:py-32"
+    >
+      <div className="container relative z-10">
+        <p data-reveal data-halftone-hole className="section-index mb-10 md:mb-14">
+          <span>Contato</span>
+        </p>
         <div
           data-reveal
-          className="border border-border bg-ink/70 backdrop-blur-sm rounded-[4px] p-7 md:p-10 lg:p-14"
+          className="border border-border bg-ink rounded-[2px] p-7 md:p-10 lg:p-14"
         >
           <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-10 lg:gap-18">
             <div className="flex flex-col">
-              <p
-                data-reveal
-                style={reveal(120)}
-                className="font-mono font-medium text-xs uppercase tracking-[0.16em] text-primary"
-              >
-                Contato
-              </p>
-              <h2
-                data-reveal
-                style={reveal(200)}
-                className="font-display font-semibold text-3xl sm:text-4xl md:text-5xl text-balance mt-4"
-              >
-                Conte o que você precisa medir.
-              </h2>
+              <SplitLines
+                text="Conte o que você precisa medir."
+                delay={160}
+                className="font-display font-semibold text-4xl sm:text-5xl md:text-6xl leading-[1.02] tracking-[-0.03em] text-balance"
+              />
               <p
                 data-reveal
                 style={reveal(280)}
@@ -252,16 +266,12 @@ export function ContactSection() {
                 Descreva o objetivo, o prazo e a decisão que depende do estudo.
                 Respondemos com escopo, método e prazo.
               </p>
-              {/* Marca completa no pé da coluna. 44px de "O" deixa o
-                  descritor legível (o manual fecha a versão full abaixo de
-                  40px). No mobile ela sai: o rodapé, logo abaixo, já repete
-                  a mesma marca. */}
+              {/* Sem logo aqui: o rodapé, logo abaixo, já traz a marca. */}
               <div
                 data-reveal
                 style={reveal(360)}
                 className="mt-10 lg:mt-auto lg:pt-10 flex flex-col gap-5"
               >
-                <Logo variant="full" mark={44} className="max-lg:hidden" />
                 <p className="font-mono text-xs text-muted">
                   Prefere escrever direto?{" "}
                   <a
@@ -274,7 +284,9 @@ export function ContactSection() {
               </div>
             </div>
 
+            {/* noValidate: a validação própria (aria-invalid, mensagem, foco) roda no lugar do balão nativo. */}
             <form
+              noValidate
               onSubmit={handleSubmit}
               data-reveal
               style={reveal(240)}
@@ -283,7 +295,7 @@ export function ContactSection() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="name" className={labelClass}>
-                    Nome
+                    Nome <span aria-hidden className="text-primary">*</span>
                   </label>
                   <input
                     id="name"
@@ -292,6 +304,7 @@ export function ContactSection() {
                     autoComplete="name"
                     value={formData.name}
                     onChange={updateField("name")}
+                    {...invalid("name")}
                     className={fieldClass}
                     placeholder="Seu nome"
                   />
@@ -299,7 +312,7 @@ export function ContactSection() {
 
                 <div>
                   <label htmlFor="email" className={labelClass}>
-                    E-mail
+                    E-mail <span aria-hidden className="text-primary">*</span>
                   </label>
                   <input
                     id="email"
@@ -309,6 +322,7 @@ export function ContactSection() {
                     autoComplete="email"
                     value={formData.email}
                     onChange={updateField("email")}
+                    {...invalid("email")}
                     className={fieldClass}
                     placeholder="voce@instituicao.com.br"
                   />
@@ -324,6 +338,7 @@ export function ContactSection() {
                   name="organization"
                   value={formData.organization}
                   onChange={updateField("organization")}
+                  autoComplete="organization"
                   className={fieldClass}
                   placeholder="Órgão, secretaria, empresa ou organização"
                 />
@@ -401,14 +416,6 @@ export function ContactSection() {
                           selected || active ? "text-foreground" : "text-foreground/80"
                         )}
                       >
-                        <span
-                          className={cn(
-                            "w-7 flex-none text-[11px] tracking-[0.14em]",
-                            selected ? "text-primary" : "text-muted"
-                          )}
-                        >
-                          {option.num}
-                        </span>
                         <span className="grow">{option.label}</span>
                         <Check
                           aria-hidden
@@ -427,10 +434,9 @@ export function ContactSection() {
               <div>
                 <div className="flex items-baseline justify-between">
                   <label htmlFor="message" className={labelClass}>
-                    Mensagem
+                    Mensagem <span aria-hidden className="text-primary">*</span>
                   </label>
                   <span
-                    aria-live="polite"
                     className={cn(
                       "font-mono text-[11px] tracking-[0.06em] transition-colors duration-200",
                       tooShort ? "text-[#FF6B5F]" : "text-muted"
@@ -448,6 +454,7 @@ export function ContactSection() {
                   maxLength={MAX_MESSAGE}
                   value={formData.message}
                   onChange={updateField("message")}
+                  {...invalid("message")}
                   className={cn(fieldClass, "h-auto py-3 resize-y min-h-36 leading-relaxed")}
                   placeholder="Descreva o objetivo do estudo, prazo e contexto."
                 />
@@ -466,7 +473,8 @@ export function ContactSection() {
                 <Button
                   type="submit"
                   size="sm"
-                  disabled={status === "submitting"}
+                  // aria-disabled e não disabled: o botão desativado perde o foco do teclado.
+                  aria-disabled={status === "submitting"}
                   className="w-full sm:w-auto overflow-hidden"
                 >
                   {status === "submitting"
@@ -482,6 +490,7 @@ export function ContactSection() {
 
                 {feedback && (
                   <p
+                    id="form-feedback"
                     role="status"
                     aria-live="polite"
                     className={cn(
