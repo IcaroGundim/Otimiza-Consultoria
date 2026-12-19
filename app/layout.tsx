@@ -23,6 +23,7 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://otimizaconsultoria.org"),
   title: "Otimiza Consultoria Econômica",
   description:
     "Estudos socioeconômicos, de mercado e de bioeconomia para governos e empresas. Unimos bases públicas, pesquisa de campo e ciência de dados para embasar cada decisão.",
