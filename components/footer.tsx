@@ -8,7 +8,13 @@ export function Footer() {
     <footer data-theme="ink" className="relative z-10 overflow-x-clip bg-background pt-12 md:pt-16">
       <div className="container relative z-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-8">
         <p data-halftone-hole className="font-mono text-[11px] text-muted">
-          © {new Date().getFullYear()} Otimiza Consultoria Econômica.
+          © {new Date().getFullYear()} Otimiza Consultoria Econômica.{" "}
+          <a
+            href="/privacidade"
+            className="underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Privacidade
+          </a>
         </p>
         <a
           data-halftone-hole

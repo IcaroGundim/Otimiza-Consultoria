@@ -387,6 +387,10 @@ export function Questionario() {
           {status === "error" ? aviso : ""}
         </p>
       </div>
+      <p className="mt-4 font-mono text-xs text-[#6B6760]">
+        Usamos seus dados só para responder.{" "}
+        <a href="/privacidade" className="underline underline-offset-4 hover:text-[#B3261E]">Privacidade</a>
+      </p>
     </form>
   );
 }

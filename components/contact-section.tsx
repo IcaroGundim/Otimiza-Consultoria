@@ -520,6 +520,10 @@ export function ContactSection() {
                   </p>
                 )}
               </div>
+              <p className="font-mono text-xs text-muted">
+                Usamos seus dados só para responder.{" "}
+                <a href="/privacidade" className="underline underline-offset-4 hover:text-primary">Privacidade</a>
+              </p>
             </form>
           </div>
         </div>
