@@ -275,10 +275,10 @@ export function ContactSection() {
                 <p className="font-mono text-xs text-muted">
                   Prefere escrever direto?{" "}
                   <a
-                    href="mailto:contato@otimizaconsultoria.com.br"
+                    href="mailto:otimizapiconsultora@gmail.com"
                     className="text-foreground/70 underline underline-offset-4 decoration-border transition-colors duration-300 ease-out hover:text-primary hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
-                    contato@otimizaconsultoria.com.br
+                    otimizapiconsultora@gmail.com
                   </a>
                 </p>
               </div>

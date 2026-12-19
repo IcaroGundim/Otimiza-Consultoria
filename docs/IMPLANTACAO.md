@@ -26,7 +26,7 @@ Em **Settings → Environment Variables**, ambiente *Production*:
 | Variável | Valor |
 |---|---|
 | `RESEND_API_KEY` | a chave criada no passo 1.5 |
-| `CONTACT_TO_EMAIL` | e-mail da Otimiza que recebe os formulários (o Gabriel passa; fora do repositório porque ele é público) |
+| `CONTACT_TO_EMAIL` | `otimizapiconsultora@gmail.com` (mesmo e-mail mostrado no site) |
 | `CONTACT_FROM_EMAIL` | `Site Otimiza <no-reply@otimizaconsultoria.org>` |
 
 Não crie `CONTACT_DRY_RUN` em produção.

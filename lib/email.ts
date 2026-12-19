@@ -3,7 +3,7 @@
 //
 // Variáveis (ver .env.example):
 //   RESEND_API_KEY      chave do Resend; sem ela a rota responde 500
-//   CONTACT_TO_EMAIL    destino (padrão contato@otimizaconsultoria.com.br)
+//   CONTACT_TO_EMAIL    destino (padrão otimizapiconsultora@gmail.com)
 //   CONTACT_FROM_EMAIL  remetente; o domínio precisa estar verificado no Resend
 //   CONTACT_DRY_RUN=1   só registra no console e responde ok (desligado por padrão)
 
@@ -30,7 +30,7 @@ export async function sendEmail(
   email: Email,
   env: Record<string, string | undefined> = process.env
 ): Promise<SendResult> {
-  const to = env.CONTACT_TO_EMAIL || "contato@otimizaconsultoria.com.br";
+  const to = env.CONTACT_TO_EMAIL || "otimizapiconsultora@gmail.com";
   const from = env.CONTACT_FROM_EMAIL || "Site Otimiza <no-reply@otimizaconsultoria.org>";
 
   if (env.CONTACT_DRY_RUN === "1") {
