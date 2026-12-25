@@ -16,7 +16,7 @@ const ITENS: { titulo: string; texto: string }[] = [
   {
     titulo: "O que coletamos",
     texto:
-      "Só o que você escreve nos formulários de contato e do Sistema Otimiza: nome, e-mail, organização (se informar), o serviço de interesse e a sua mensagem ou respostas. O site não usa cookies de publicidade nem de rastreamento. A hospedagem registra dados técnicos de acesso, como o endereço IP, por segurança.",
+      "Só o que você escreve nos formulários de contato e do Sistema Otimiza: nome, e-mail, organização (se informar), o serviço de interesse e a sua mensagem ou respostas. Cookies de estatística (Google Analytics) só com a sua permissão, dada no aviso que aparece na primeira visita; sem ela, nenhum é gravado. Não usamos cookies de publicidade. A hospedagem registra dados técnicos de acesso, como o endereço IP, por segurança.",
   },
   {
     titulo: "Para que usamos",
@@ -26,12 +26,17 @@ const ITENS: { titulo: string; texto: string }[] = [
   {
     titulo: "Por onde passam",
     texto:
-      "A mensagem é enviada por e-mail pelo serviço Resend, com servidores fora do Brasil, e fica na caixa de e-mail da Otimiza.",
+      "A mensagem é enviada por e-mail pelo serviço Resend, com servidores fora do Brasil, e fica na caixa de e-mail da Otimiza. Os cookies de estatística, quando autorizados, são do Google Analytics, com o IP anonimizado e relatórios só em números agregados.",
+  },
+  {
+    titulo: "Como mudar de ideia",
+    texto:
+      "Para rever a escolha sobre cookies, use o link Cookies no rodapé de qualquer página.",
   },
   {
     titulo: "Por quanto tempo",
     texto:
-      "Até 24 meses depois do último contato. Se a conversa virar contrato, os dados seguem os prazos legais do contrato.",
+      "Até 24 meses depois do último contato. Se a conversa virar contrato, os dados seguem os prazos legais do contrato. As estatísticas do Google Analytics ficam guardadas por até 14 meses.",
   },
   {
     titulo: "Seus direitos",

@@ -6,6 +6,7 @@ import { Header } from "@/components/header";
 import { PageCurtain } from "@/components/page-curtain";
 import { ScrollFx } from "@/components/scroll-fx";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { AvisoCookies } from "@/components/aviso-cookies";
 
 // Manual de Marca, 04 Tipografia: Figtree nos títulos e no wordmark,
 // Roboto Mono na assinatura, rótulos e números.
@@ -24,6 +25,8 @@ const robotoMono = Roboto_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://otimizaconsultoria.org"),
+  // Código público de verificação do Google Search Console (não é segredo).
+  verification: { google: "n6eoxR8HLde6Ocpz6p-y_Yi9RaG2Xeu1IH7vTs-i5Vc" },
   title: "Otimiza Consultoria Econômica",
   description:
     "Estudos socioeconômicos, de mercado e de bioeconomia para governos e empresas. Unimos bases públicas, pesquisa de campo e ciência de dados para embasar cada decisão.",
@@ -66,6 +69,7 @@ export default function RootLayout({
         <ScrollReveal />
         <ScrollFx />
         <PageCurtain />
+        <AvisoCookies />
       </body>
     </html>
   );

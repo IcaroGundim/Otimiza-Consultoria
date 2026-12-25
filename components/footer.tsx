@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { MarcaFim } from "./marca-fim";
+import { LinkCookies } from "./aviso-cookies";
 
 // Rodada 5: sem a navegação repetida (o menu fixo do topo acompanha a página
 // até aqui). Fica o essencial: direitos, o Instagram (só aqui no site) e a marca.
@@ -14,7 +15,8 @@ export function Footer() {
             className="underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Privacidade
-          </a>
+          </a>{" "}
+          <LinkCookies className="ml-3 underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
         </p>
         <a
           data-halftone-hole
